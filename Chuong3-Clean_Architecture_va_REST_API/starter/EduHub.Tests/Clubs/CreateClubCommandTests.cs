@@ -67,3 +67,21 @@ public class GetClubsQueryTests
         Assert.Empty(result);
     }
 }
+
+public class GetClubByIdQueryTests
+{
+    [Fact]
+    public async Task GetClubById_WhenIdExists_ReturnsCorrectClub()
+    {
+        var club = Club.Create("Tech Club", "Câu lạc bộ công nghệ");
+        var mockRepo = new Mock<IClubRepository>();
+        mockRepo.Setup(r => r.GetByIdAsync(club.Id, default)).ReturnsAsync(club);
+        var handler = new GetClubByIdQueryHandler(mockRepo.Object);
+
+        var result = await handler.HandleAsync(new GetClubByIdQuery(club.Id));
+
+        Assert.NotNull(result);
+        Assert.Equal(club.Id, result!.Id);
+        Assert.Equal("Tech Club", result.Name);
+    }
+}
